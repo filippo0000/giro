@@ -1,0 +1,32 @@
+{
+  // Giro — un solo Worker: API su /api/*, il resto è la web app (cartella dist).
+  "name": "giro",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-10-01",
+  "send_metrics": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "giro",
+      // In locale questo id finto va bene. Per pubblicare: `npx wrangler d1 create giro` e incolla qui l'id vero.
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  // Ogni 20 minuti: un passo piccolo (una città da aggiornare oppure 3 schede da arricchire).
+  "triggers": { "crons": ["*/20 * * * *"] },
+  "vars": {
+    // Modello dell'assistente: si cambia qui (o dal pannello Cloudflare), senza toccare il codice.
+    "LLM_PROVIDER": "gemini",
+    "LLM_MODEL": "gemini-3.5-flash-lite",
+    "TAVILY_MONTHLY_CAP": "950",
+    "TAVILY_DAILY_CAP": "45",
+    "SERPER_DAILY_CAP": "4",
+    "CHAT_DAILY_CAP": "200"
+  }
+}
