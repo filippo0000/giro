@@ -39,44 +39,36 @@ ricarica istantanea, insieme a `npm run worker` in un altro terminale).
 Impostazioni (in `wrangler.jsonc`, sezione `vars`): `LLM_PROVIDER`, `LLM_MODEL`, tetti delle ricerche
 (`TAVILY_MONTHLY_CAP`, `TAVILY_DAILY_CAP`, `SERPER_DAILY_CAP`, `CHAT_DAILY_CAP`).
 
-## Pubblicarla (per usarla dall'iPhone)
+## L'app online
 
-Serve l'accesso a Cloudflare (gratis). Una volta sola:
+Indirizzo: **https://giro.germanacostruzioni.workers.dev** (Cloudflare, piano gratuito).
+Al primo accesso chiede il **codice d'ingresso**: è nel file `CODICE_INGRESSO.txt` in questa cartella (file locale, non va
+su GitHub). Dallo agli amici: serve a evitare che estranei consumino le ricerche gratuite.
 
-```bash
-npx wrangler login
-```
-```bash
-npx wrangler d1 create giro
-```
-Copia il `database_id` che compare dentro `wrangler.jsonc`, poi carica le chiavi come segreti (te le chiede una alla volta):
-```bash
-npx wrangler secret put GEMINI_API_KEY
-```
-```bash
-npx wrangler secret put TAVILY_API_KEY
-```
-```bash
-npx wrangler secret put SERPER_API_KEY
-```
-```bash
-npx wrangler secret put APP_PASSCODE
-```
-`APP_PASSCODE` è un codice d'ingresso a tua scelta: lo dai agli amici, così nessun estraneo consuma le ricerche gratuite.
-Infine:
+Sull'iPhone: apri l'indirizzo in Safari → Condividi → **Aggiungi alla schermata Home**.
+
+Dopo una modifica al codice, per ripubblicare:
 ```bash
 npm run deploy
 ```
-Sull'iPhone: apri l'indirizzo in Safari → Condividi → **Aggiungi alla schermata Home**.
+Per ricaricare le chiavi sul server (solo se le cambi; non le mostra mai):
+```bash
+npm run secrets
+```
+Su questo PC Node non riconosce i certificati di rete: se `wrangler` dà errori di certificato, prima lancia
+`$env:NODE_OPTIONS='--use-system-ca'` nello stesso terminale.
+
+Prima pubblicazione da zero (già fatta, serve solo su un altro account): `npx wrangler login`, `npx wrangler d1 create giro`,
+copia il `database_id` in `wrangler.jsonc`, poi `npm run deploy` e `npm run secrets`.
 
 ## Stato (10 novembre 2026)
 
-Fatto e provato in locale con le chiavi vere: bacheca di Londra (19 schede) e Milano (12), video TikTok e post Instagram
-dell'ultimo mese, posizione sulla mappa, enciclopedia/guida/libri, meteo, salva / no / altre così, gusti che si imparano,
-assistente con piano della giornata e memoria, mappa, salvati, link condivisi, 15 test automatici.
+Pubblicata e provata online: codice d'ingresso, bacheca di Londra riempita con dati veri, assistente, pagine condivise.
+Il timer riempie da solo le altre città (una ogni 20 minuti) e completa le schede (3 ogni 20 minuti).
+In locale provati anche: salva / no / altre così, gusti, piano della giornata, mappa, salvati, 15 test automatici.
 
-Non ancora fatto: pubblicazione su Cloudflare e GitHub; adattatore Claude; Europeana e Ticketmaster (servono chiavi);
-i player TikTok/Instagram dentro la scheda vanno verificati su un iPhone vero (nel browser di prova non si caricavano).
+Non ancora fatto: adattatore Claude; Europeana e Ticketmaster (servono chiavi); verifica su un iPhone vero dei player
+TikTok/Instagram dentro la scheda (nel browser di prova non si caricavano) e dell'installazione sulla Home.
 
 ## Verso l'App Store
 

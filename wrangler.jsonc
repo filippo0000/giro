@@ -1,4 +1,4 @@
-{
+﻿{
   // Giro — un solo Worker: API su /api/*, il resto è la web app (cartella dist).
   "name": "giro",
   "main": "worker/index.ts",
@@ -14,8 +14,8 @@
     {
       "binding": "DB",
       "database_name": "giro",
-      // In locale questo id finto va bene. Per pubblicare: `npx wrangler d1 create giro` e incolla qui l'id vero.
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      // Database vero su Cloudflare (in locale wrangler ne usa comunque una copia sul PC).
+      "database_id": "45428bd4-4730-4026-8524-b8a03d0dbce3"
     }
   ],
   // Ogni 20 minuti: un passo piccolo (una città da aggiornare oppure 3 schede da arricchire).

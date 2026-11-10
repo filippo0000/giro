@@ -12,7 +12,8 @@
     "test": "vitest run",
     "keys": "node scripts/setup-keys.mjs",
     "icons": "node scripts/gen-icons.mjs",
-    "deploy": "vite build && wrangler deploy"
+    "deploy": "vite build && wrangler deploy",
+    "secrets": "node scripts/push-secrets.mjs"
   },
   "dependencies": {
     "hono": "^4.13.17",
