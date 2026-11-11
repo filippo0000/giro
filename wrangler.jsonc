@@ -1,6 +1,8 @@
 ﻿{
   // Giro — un solo Worker: API su /api/*, il resto è la web app (cartella dist).
   "name": "giro",
+  // Account Cloudflare "filopol" (quello dedicato a Giro).
+  "account_id": "c1c30363a7563e6c4f2c0628e53e65f0",
   "main": "worker/index.ts",
   "compatibility_date": "2026-10-01",
   "send_metrics": false,
@@ -15,7 +17,7 @@
       "binding": "DB",
       "database_name": "giro",
       // Database vero su Cloudflare (in locale wrangler ne usa comunque una copia sul PC).
-      "database_id": "45428bd4-4730-4026-8524-b8a03d0dbce3"
+      "database_id": "a5cd84d2-ad98-473f-abba-9a34d3d702e6"
     }
   ],
   // Ogni 10 minuti: un passo piccolo (una città da aggiornare oppure 3 schede da completare).

@@ -41,7 +41,7 @@ Impostazioni (in `wrangler.jsonc`, sezione `vars`): `LLM_PROVIDER`, `LLM_MODEL`,
 
 ## L'app online
 
-Indirizzo: **https://giro.germanacostruzioni.workers.dev** (Cloudflare, piano gratuito).
+Indirizzo: **https://giro.esploraviaggi.workers.dev** (Cloudflare, piano gratuito).
 Al primo accesso chiede il **codice d'ingresso**: è nel file `CODICE_INGRESSO.txt` in questa cartella (file locale, non va
 su GitHub). Dallo agli amici: serve a evitare che estranei consumino le ricerche gratuite.
 
