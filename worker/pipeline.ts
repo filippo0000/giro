@@ -340,6 +340,18 @@ export async function socialOnDemand(env: Env, itemId: string): Promise<boolean>
   }
 }
 
+/** Completa subito una scheda appena salvata, così compare sulla mappa senza aspettare il timer. */
+export async function completeNow(env: Env, itemId: string): Promise<void> {
+  const claim = await env.DB.prepare("UPDATE items SET enrich='working' WHERE id=? AND enrich='pending'").bind(itemId).run();
+  if (claim.meta.changes !== 1) return;
+  const r = await env.DB.prepare('SELECT * FROM items WHERE id=?').bind(itemId).first();
+  if (!r) return;
+  const meter = new Meter();
+  try { await enrichItem(env, rowToItem(r), meter, await budget(env), false); }
+  catch { await env.DB.prepare("UPDATE items SET enrich='pending' WHERE id=?").bind(itemId).run(); }
+  finally { await meter.flush(env.DB); }
+}
+
 const EN_WORDS: Record<string, string> = {
   evento: 'events', mostra: 'exhibitions', popup: 'pop-ups', mercato: 'markets', locale: 'bars restaurants', posto: 'places', museo: 'museums', spettacolo: 'shows',
   libreria: 'bookshops', esperienza: 'experiences', galleria: 'galleries', arte: 'art', moda: 'fashion', fotografia: 'photography', storia: 'history', architettura: 'architecture', musica: 'music',

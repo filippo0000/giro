@@ -60,10 +60,10 @@ export function weatherIcon(code: number): string {
   return '⛈️';
 }
 
-export function mapsLink(it: { lat: number | null; lng: number | null; title: string; address?: string | null }): string {
-  const ios = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
-  const q = it.lat != null && it.lng != null ? `${it.lat},${it.lng}` : encodeURIComponent(`${it.title} ${it.address || ''}`);
-  return ios ? `https://maps.apple.com/?daddr=${q}&q=${encodeURIComponent(it.title)}` : `https://www.google.com/maps/dir/?api=1&destination=${q}`;
+export function mapsLink(it: { lat: number | null; lng: number | null; title: string; address?: string | null; area?: string | null; city?: string }): string {
+  // Link universale di Google Maps: sul telefono apre l'app (se c'è) con il percorso dalla posizione attuale.
+  const q = it.lat != null && it.lng != null ? `${it.lat},${it.lng}` : encodeURIComponent([it.title, it.address || it.area, it.city].filter(Boolean).join(', ')); // senza coordinate: Google lo cerca per nome
+  return `https://www.google.com/maps/dir/?api=1&destination=${q}`;
 }
 
 /** Condivide un link: menu del telefono se c'è, altrimenti copia negli appunti. */

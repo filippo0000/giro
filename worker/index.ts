@@ -5,7 +5,7 @@ import { ensureSchema, getProfile, saveProfileStmt, rowToItem, budget, emptyProf
 import { loadFeed, loadSaved } from './feed';
 import { learn, type Mark } from './recommender';
 import { weather } from './providers';
-import { tick, socialOnDemand } from './pipeline';
+import { tick, socialOnDemand, completeNow } from './pipeline';
 import { chat } from './assistant';
 import { uid as newId, clip, todayIn } from './util';
 
@@ -89,6 +89,7 @@ app.post('/api/items/:id/mark', async (c) => {
     if ((today?.n || 0) < 8) { st.push(db.prepare("INSERT INTO jobs(type,payload,created_at) VALUES('more',?,?)").bind(JSON.stringify({ item_id: id }), Date.now())); queued = true; }
   }
   await db.batch(st);
+  if ((state === 'saved' || state === 'more') && (r as any).enrich === 'pending') c.executionCtx.waitUntil(completeNow(c.env, id).catch((e) => console.error(e)));
   if (queued) c.executionCtx.waitUntil(tick(c.env).catch((e) => console.error(e)));
   return c.json({ ok: true, state, queued });
 });

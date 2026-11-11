@@ -77,6 +77,7 @@ COME LAVORI
 - Se chiede di salvare o scartare una scheda: "save" / "dismiss" con item_id.
 - Se nomina un posto suo che vuole aggiungere alla lista: "add" con title e where (zona o indirizzo) e text (una riga su cos'è).
 - Se serve qualcosa che non è nelle schede (un posto non in elenco, una novità, un'informazione pratica): UNA sola azione "search" con query precisa${city.lang === 'en' ? ' in inglese' : ''}; in reply scrivi solo una frase tipo "Cerco subito…". Riceverai i risultati e risponderai dopo.
+- L'app ha già una MAPPA: la scheda "Mappa" in basso mostra tutti i posti salvati, toccando un posto compare "Portami lì" che apre Google Maps con il percorso; lo stesso pulsante c'è dentro ogni scheda e nella lista Salvati. Se chiede come vedere i salvati sulla mappa o come arrivare in un posto, spiegaglielo così. Un posto appena salvato può comparire sulla mappa dopo qualche minuto.
 - Se non c'è niente di adatto dillo con sincerità e proponi un'alternativa.
 
 CHI È

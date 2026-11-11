@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, type Item } from './api';
 import { useApp, Icon, Photo, Spinner, Empty } from './ui';
-import { kindOf, whenText } from './lib';
+import { kindOf, whenText, mapsLink } from './lib';
 
 export default function Saved() {
   const app = useApp();
@@ -18,7 +18,8 @@ export default function Saved() {
       <header className="top slim">
         <div className="top-row">
           <h1 className="logo">Salvati</h1>
-          {list.length > 0 && <button className="btn small" onClick={() => app.share({}, 'La mia lista su Giro')}><Icon n="share" size={16} /> Condividi tutto</button>}
+          {list.length > 0 && <button className="btn small" onClick={() => app.go('/mappa')}><Icon n="map" size={16} /> Mappa</button>}
+          {list.length > 0 && <button className="btn small" onClick={() => app.share({}, 'La mia lista su Giro')}><Icon n="share" size={16} /> Condividi</button>}
         </div>
       </header>
       {err && <Empty icon="📡" title="Non riesco a caricare">{err}</Empty>}
@@ -42,6 +43,7 @@ export default function Saved() {
                     <em>{it.what}</em>
                   </span>
                 </button>
+                <a className="icon-btn go" href={mapsLink(it)} target="_blank" rel="noreferrer" aria-label="Portami lì con Google Maps"><Icon n="nav" size={20} /></a>
                 <button className="icon-btn" aria-label="Togli dai salvati" onClick={() => app.setMark(it, 'none')}><Icon n="heart" fill size={20} /></button>
               </div>
             );

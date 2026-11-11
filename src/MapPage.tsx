@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { api, type Item } from './api';
 import { useApp, Icon, Photo } from './ui';
-import { kindOf } from './lib';
+import { kindOf, mapsLink, km, kmText } from './lib';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
@@ -60,6 +60,8 @@ export default function MapPage() {
     else m.setView([app.city.lat, app.city.lng], app.city.car ? 11 : 12);
   }, [saved, board, all, app.city.id, app.plan, app.marks, app.loc]);
 
+  const mark = (it: Item) => (app.marks[it.id] !== undefined ? app.marks[it.id] : it.mark);
+  const nopos = saved.filter((it) => it.city === app.city.id && (mark(it) === 'saved' || mark(it) === 'more') && it.lat == null).length;
   return (
     <div className="page map-page">
       <div ref={el} className="map" />
@@ -75,11 +77,21 @@ export default function MapPage() {
       </div>
       {!sel && saved.length === 0 && !all && !app.plan && <div className="map-hint">Qui vedi i posti che salvi. Per ora non hai salvato niente: tocca ♥ su una scheda.</div>}
       {sel && (
-        <button className="map-card" onClick={() => app.go(`/i/${sel.id}`)}>
-          <Photo it={sel} className="thumb" />
-          <span><small>{kindOf(sel.kind).label}{sel.area ? ` · ${sel.area}` : ''}</small><b>{sel.title}</b><em>{sel.what}</em></span>
-        </button>
+        <div className="map-card">
+          <button className="map-card-main" onClick={() => app.go(`/i/${sel.id}`)}>
+            <Photo it={sel} className="thumb" />
+            <span>
+              <small>{kindOf(sel.kind).label}{sel.area ? ` · ${sel.area}` : ''}{app.loc && sel.lat != null && km(app.loc, { lat: sel.lat, lng: sel.lng! }) < 80 ? ` · ${kmText(km(app.loc, { lat: sel.lat, lng: sel.lng! }))} da te` : ''}</small>
+              <b>{sel.title}</b><em>{sel.what}</em>
+            </span>
+          </button>
+          <div className="map-card-row">
+            <a className="btn primary" href={mapsLink(sel)} target="_blank" rel="noreferrer"><Icon n="nav" size={17} /> Portami lì</a>
+            <button className="btn" onClick={() => app.go(`/i/${sel.id}`)}>Apri scheda</button>
+          </div>
+        </div>
       )}
+      {!sel && nopos > 0 && !app.plan && <div className="map-hint">{nopos === 1 ? '1 posto salvato non è ancora sulla mappa' : `${nopos} posti salvati non sono ancora sulla mappa`}: sto cercando la posizione, riprova tra qualche minuto. Intanto li trovi in «Salvati» con il pulsante per Google Maps.</div>}
     </div>
   );
 }
