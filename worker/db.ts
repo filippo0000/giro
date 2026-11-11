@@ -57,7 +57,7 @@ export async function budget(env: Env): Promise<Budget> {
   for (const r of results) m[r.provider] = { n: r.n, d: r.d };
   const left = (cap: string | undefined, def: number, used: number) => Math.max(0, Number(cap || def) - used);
   return {
-    tavily: Math.min(left(env.TAVILY_MONTHLY_CAP, 950, m.tavily?.n || 0), left(env.TAVILY_DAILY_CAP, 45, m.tavily?.d || 0)),
+    tavily: Math.min(left(env.TAVILY_MONTHLY_CAP, 950, m.tavily?.n || 0), left(env.TAVILY_DAILY_CAP, 32, m.tavily?.d || 0)),
     serper: left(env.SERPER_DAILY_CAP, 4, m.serper?.d || 0),
     chat: left(env.CHAT_DAILY_CAP, 200, m.chat?.d || 0),
     month: m,

@@ -59,6 +59,10 @@ img { display: block; }
 .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .photo-emoji { font-size: 44px; opacity: .9; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .25)); }
 .card-photo { aspect-ratio: 16 / 9.5; }
+/* scheda senza foto: solo una fascia colorata, così non resta un riquadro vuoto */
+.photo.slim { aspect-ratio: auto; height: 60px; max-height: none; }
+.photo.slim .photo-emoji { display: none; }
+.hero.slim { height: calc(72px + var(--sat)); }
 .thumb { width: 64px; height: 64px; border-radius: 14px; flex: none; }
 .thumb .photo-emoji { font-size: 26px; }
 .badges { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }

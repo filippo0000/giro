@@ -61,11 +61,35 @@ Su questo PC Node non riconosce i certificati di rete: se `wrangler` dà errori 
 Prima pubblicazione da zero (già fatta, serve solo su un altro account): `npx wrangler login`, `npx wrangler d1 create giro`,
 copia il `database_id` in `wrangler.jsonc`, poi `npm run deploy` e `npm run secrets`.
 
-## Stato (10 novembre 2026)
+## Da dove arrivano le schede
 
-Pubblicata e provata online: codice d'ingresso, bacheca di Londra riempita con dati veri, assistente, pagine condivise.
-Il timer riempie da solo le altre città (una ogni 20 minuti) e completa le schede (3 ogni 20 minuti).
-In locale provati anche: salva / no / altre così, gusti, piano della giornata, mappa, salvati, 15 test automatici.
+Ogni città ha dei **canali** (in `worker/cities.ts`), metà "gente" e metà "cultura":
+
+| Canale | Cosa cerca | Dove |
+|--------|-----------|------|
+| `tiktok`, `instagram` | posti, locali, mercati, mostre di cui la gente parla | solo video/post dell'ultimo mese: la scheda nasce dal post e il post resta attaccato |
+| `riviste` | mostre, recensioni, interviste, architettura | solo i siti elencati (Time Out, Apollo, Frieze, Wallpaper, Artribune, Domus, Zero, giornali locali…) |
+| `musei` | mostre in corso, incontri, visite | solo i siti ufficiali di musei e luoghi d'arte elencati |
+| `web` | guide locali, gallerie indipendenti, librerie, archivi | ricerca libera |
+
+Tipi di scheda: eventi e mostre con data, **luoghi** che valgono sempre (musei, gallerie, locali, mercati, librerie) e
+**letture** (interviste e approfondimenti: riassunto + link, mai il testo intero).
+A ogni aggiornamento partono 2 canali per mondo (4 la prima volta o finché la città ha meno di 60 schede).
+Per aggiungere o togliere una fonte basta modificare gli elenchi `riviste` e `musei` o le domande in `cities.ts`.
+
+Conti delle ricerche Tavily (1.000 al mese): tetto 32 al giorno — circa 13 per scoprire, 6 per cercare altri video sulle
+schede migliori, fino a 12 quando apri una scheda che non li ha ancora, il resto per l'assistente.
+
+## Stato (11 novembre 2026)
+
+Online ci sono circa 240 schede: Londra 58 (25 nate da TikTok/Instagram), Milano 44, Chianti 37, Firenze 29, Arezzo 27,
+Siena 22, Valdarno 20. Il timer (ogni 10 minuti) completa 3 schede per volta con mappa, enciclopedia e foto, e ogni
+giorno aggiunge schede nuove. Provati: codice d'ingresso, bacheca, assistente, pagine condivise; in locale anche
+salva / no / altre così, gusti, piano della giornata, mappa, salvati, 15 test automatici.
+
+Limiti noti: molte schede nate dai social non hanno foto (TikTok e Instagram non la danno); Wikipedia accetta poche
+richieste al minuto, quindi la parte "Cultura" di una scheda può arrivare qualche ora dopo; il link contiene ancora
+"germanacostruzioni" (si cambia dal pannello Cloudflare: Workers & Pages → Subdomain → Change).
 
 Non ancora fatto: adattatore Claude; Europeana e Ticketmaster (servono chiavi); verifica su un iPhone vero dei player
 TikTok/Instagram dentro la scheda (nel browser di prova non si caricavano) e dell'installazione sulla Home.

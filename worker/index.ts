@@ -5,7 +5,7 @@ import { ensureSchema, getProfile, saveProfileStmt, rowToItem, budget, emptyProf
 import { loadFeed, loadSaved } from './feed';
 import { learn, type Mark } from './recommender';
 import { weather } from './providers';
-import { tick } from './pipeline';
+import { tick, socialOnDemand } from './pipeline';
 import { chat } from './assistant';
 import { uid as newId, clip, todayIn } from './util';
 
@@ -58,6 +58,14 @@ app.get('/api/items/:id', async (c) => {
   return c.json({ item: { ...rowToItem(r), mark: r.mark || null }, links });
 });
 
+// Aprendo una scheda: se non ha ancora avuto la sua ricerca di video e post, la fa adesso.
+app.post('/api/items/:id/social', async (c) => {
+  const id = c.req.param('id');
+  const done = await socialOnDemand(c.env, id).catch(() => false);
+  const links = (await c.env.DB.prepare('SELECT kind,url,title,author,snippet,image,ext_id,posted_at FROM links WHERE item_id=? ORDER BY posted_at DESC').bind(id).all()).results;
+  return c.json({ done, links });
+});
+
 app.post('/api/items/:id/mark', async (c) => {
   const db = c.env.DB;
   const uid = c.get('uid');
@@ -77,7 +85,7 @@ app.post('/api/items/:id/mark', async (c) => {
   ];
   let queued = false;
   if (state === 'more' && prev !== 'more') {
-    const today = await db.prepare("SELECT COUNT(*) AS n FROM jobs WHERE created_at>?").bind(Date.now() - 86400000).first<{ n: number }>();
+    const today = await db.prepare("SELECT COUNT(*) AS n FROM jobs WHERE type='more' AND created_at>?").bind(Date.now() - 86400000).first<{ n: number }>();
     if ((today?.n || 0) < 8) { st.push(db.prepare("INSERT INTO jobs(type,payload,created_at) VALUES('more',?,?)").bind(JSON.stringify({ item_id: id }), Date.now())); queued = true; }
   }
   await db.batch(st);
@@ -146,8 +154,8 @@ app.get('/api/share/:id', async (c) => {
 });
 
 app.post('/api/refresh', async (c) => {
-  const b = await c.req.json<{ city?: string }>().catch(() => ({} as { city?: string }));
-  const log = await tick(c.env, b.city ? { city: cityOf(b.city).id, enrich: 4 } : {});
+  const b = await c.req.json<{ city?: string; only?: 'complete' }>().catch(() => ({} as { city?: string; only?: 'complete' }));
+  const log = await tick(c.env, { city: b.city ? cityOf(b.city).id : undefined, only: b.only === 'complete' ? 'complete' : undefined });
   return c.json({ log });
 });
 

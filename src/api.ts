@@ -67,6 +67,7 @@ export const api = {
   config: () => call<Config>('/api/config'),
   feed: (city: string, when: string, world: string) => call<Feed>(`/api/feed?city=${city}&when=${when}&world=${world}`),
   item: (id: string) => call<{ item: Item; links: Link[] }>(`/api/items/${id}`),
+  social: (id: string) => call<{ done: boolean; links: Link[] }>(`/api/items/${id}/social`, { method: 'POST' }),
   mark: (id: string, state: string) => call<{ ok: boolean; queued: boolean }>(`/api/items/${id}/mark`, { body: { state } }),
   saved: () => call<{ items: Item[] }>('/api/saved'),
   history: () => call<{ messages: Msg[] }>('/api/chat'),

@@ -51,7 +51,7 @@ export async function loadFeed(env: Env, uid: string, profile: Profile, cityId: 
     it.reason = sc.reason;
     list.push(it);
   }
-  return diversify(list).slice(0, 80);
+  return diversify(list).slice(0, 150);
 }
 
 export async function loadSaved(env: Env, uid: string): Promise<FeedItem[]> {

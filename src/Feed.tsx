@@ -87,7 +87,7 @@ export function Card({ it, today, from, readonly }: { it: Item; today: string; f
   return (
     <article className={`card w-${it.world}`}>
       <div className="card-hit" onClick={open} role={readonly ? undefined : 'button'}>
-        <Photo it={it} className="card-photo" />
+        <Photo it={it} className="card-photo" slimIfEmpty />
         <div className="badges">
           <span className="badge">{k.icon} {k.label}</span>
           {when && <span className={`badge ${endsSoon(it, today) ? 'hot' : ''}`}>{when}</span>}

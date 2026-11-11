@@ -108,13 +108,20 @@ const NICE: Record<string, string> = {
   'firenzetoday.it': 'FirenzeToday', 'arezzonotizie.it': 'ArezzoNotizie', 'arezzo24.net': 'Arezzo24', 'retevaldarno.it': 'Rete Valdarno',
   'solosagre.it': 'SoloSagre', 'sienanews.it': 'SienaNews', 'lanazione.it': 'La Nazione', 'intoscana.it': 'intoscana', 'visittuscany.com': 'Visit Tuscany',
   'tiktok.com': 'TikTok', 'instagram.com': 'Instagram', 'wikipedia.org': 'Wikipedia',
+  'vam.ac.uk': 'V&A', 'tate.org.uk': 'Tate', 'britishmuseum.org': 'British Museum', 'nationalgallery.org.uk': 'National Gallery', 'npg.org.uk': 'National Portrait Gallery',
+  'barbican.org.uk': 'Barbican', 'designmuseum.org': 'Design Museum', 'royalacademy.org.uk': 'Royal Academy', 'southbankcentre.co.uk': 'Southbank Centre', 'bl.uk': 'British Library',
+  'courtauld.ac.uk': 'The Courtauld', 'sciencemuseum.org.uk': 'Science Museum', 'nhm.ac.uk': 'Natural History Museum', 'ianvisits.co.uk': 'ianVisits', 'apollo-magazine.com': 'Apollo',
+  'theartnewspaper.com': 'The Art Newspaper', 'domusweb.it': 'Domus', 'finestresullarte.info': 'Finestre sull\'Arte', 'ilgiornaledellarte.com': 'Il Giornale dell\'Arte',
+  'rivistastudio.com': 'Rivista Studio', 'triennale.org': 'Triennale', 'fondazioneprada.org': 'Fondazione Prada', 'pinacotecabrera.org': 'Pinacoteca di Brera', 'uffizi.it': 'Uffizi',
+  'palazzostrozzi.org': 'Palazzo Strozzi', 'pirellihangarbicocca.org': 'Pirelli HangarBicocca', 'gazzettinodelchianti.it': 'Gazzettino del Chianti', 'valdarnopost.it': 'Valdarnopost',
 };
 export function sourceName(url: string): string {
   const h = hostName(url);
-  if (NICE[h]) return NICE[h];
-  const base = h.split('.').slice(-2).join('.');
-  if (NICE[base]) return NICE[base];
-  const n = h.split('.').slice(0, -1).pop() || h;
+  const parts = h.split('.');
+  for (let i = 0; i < parts.length - 1; i++) { const k = parts.slice(i).join('.'); if (NICE[k]) return NICE[k]; }
+  // toglie il suffisso (anche doppio, come .co.uk) e prende il nome del sito
+  const drop = /\.(co|org|ac|gov|com)\.[a-z]{2}$/.test(h) ? 2 : 1;
+  const n = parts.slice(0, -drop).pop() || h;
   return n.charAt(0).toUpperCase() + n.slice(1);
 }
 

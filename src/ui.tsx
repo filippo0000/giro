@@ -52,12 +52,13 @@ export const Ctx = createContext<AppCtx>(null as unknown as AppCtx);
 export const useApp = () => useContext(Ctx);
 
 /** Foto della scheda; se manca o non si carica, un fondo colorato con il simbolo del tipo. */
-export function Photo({ it, className = '' }: { it: { title: string; kind: string; image: string | null }; className?: string }) {
+export function Photo({ it, className = '', slimIfEmpty = false }: { it: { title: string; kind: string; image: string | null }; className?: string; slimIfEmpty?: boolean }) {
   const [bad, setBad] = useState(false);
+  const has = !!it.image && !bad;
   return (
-    <div className={`photo ${className}`} style={{ background: tint(it.title) }}>
+    <div className={`photo ${className} ${!has && slimIfEmpty ? 'slim' : ''}`} style={{ background: tint(it.title) }}>
       <span className="photo-emoji">{kindOf(it.kind).icon}</span>
-      {it.image && !bad && <img src={it.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBad(true)} />}
+      {has && <img src={it.image!} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBad(true)} />}
     </div>
   );
 }

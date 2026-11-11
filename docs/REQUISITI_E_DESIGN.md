@@ -62,16 +62,20 @@ Due mondi con la stessa importanza: **la gente** (video TikTok e post Instagram 
 ```
 Un solo servizio da pubblicare. Il telefono non parla mai con i servizi esterni: passa sempre dal Worker.
 
-### Il motore della bacheca (`worker/pipeline.ts`)
-1. **Scopri** — per la città di turno: 2 ricerche generiche (una "gente", una "cultura", a rotazione) → il modello
-   estrae fino a 12 cose precise in formato fisso → scarta doppioni e cose finite → salva come schede "da completare".
-2. **Arricchisci** — per ogni scheda: 1 ricerca social (TikTok + Instagram, ultimo mese) → filtro (parole del titolo +
-   modello che scarta i vlog generici) → posizione (OpenStreetMap) → enciclopedia, guida, libri → foto.
-3. **Timer** — ogni 20 minuti un solo passo piccolo (una città *oppure* 3 schede): così si resta nei limiti gratuiti
-   di Cloudflare (50 richieste esterne per esecuzione) e delle ricerche.
+### Il motore della bacheca (`worker/pipeline.ts`, canali in `worker/cities.ts`)
+1. **Scopri** — ogni città ha canali di due mondi. *Gente*: ricerche dentro TikTok e Instagram (ultimo mese) più guide locali.
+   *Cultura*: ricerche dentro un elenco di riviste e giornali, dentro i siti ufficiali di musei e luoghi d'arte, più ricerca libera.
+   Il modello legge i post e le pagine e ne ricava schede di tre tipi: cose con data, luoghi che valgono sempre, letture
+   (interviste, recensioni). La scheda nata da un post tiene attaccato quel post. Doppioni e cose finite vengono scartati;
+   se un posto è già in bacheca gli si aggiunge solo il nuovo video.
+2. **Completa** — gratis, per tutte: posizione (OpenStreetMap), enciclopedia, guida, libri sull'argomento, foto.
+   Se Wikipedia risponde "troppe richieste", la parte culturale va in coda e si riprova più tardi.
+3. **Social** — altri video/post sulla scheda (1 ricerca): da soli per le 6 schede migliori del giorno, e a richiesta quando
+   l'utente apre una scheda che non li ha ancora (massimo 12 al giorno).
+4. **Timer** — ogni 10 minuti un solo passo piccolo (una città *oppure* 3 schede): così si resta nei limiti gratuiti.
 
-Bilancio ricerche Tavily (1.000/mese): scoperta ≈ 220, social ≈ 450, assistente e "altre così" ≈ 150. Tetti: 950/mese, 45/giorno.
-Serper (non si rinnova) è usato solo se Tavily non trova TikTok per una scheda importante: massimo 4 al giorno.
+Bilancio Tavily (1.000/mese): tetto 32 al giorno e 950 al mese. Serper (non si rinnova) solo come riserva per TikTok
+sulle schede importanti: massimo 4 al giorno.
 
 ### Gusti (`worker/recommender.ts`)
 Raccomandazione basata sul contenuto, con feedback implicito. Ogni scheda ha etichette (argomenti, tipo, mondo).

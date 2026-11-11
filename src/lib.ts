@@ -5,6 +5,7 @@ export const KIND: Record<string, { label: string; icon: string }> = {
   mercato: { label: 'Mercato', icon: '🧺' }, locale: { label: 'Locale', icon: '🍽️' }, posto: { label: 'Posto', icon: '📍' },
   museo: { label: 'Museo', icon: '🏛️' }, spettacolo: { label: 'Spettacolo', icon: '🎭' }, sagra: { label: 'Sagra', icon: '🌰' },
   cantina: { label: 'Cantina', icon: '🍷' }, libreria: { label: 'Libreria', icon: '📚' }, esperienza: { label: 'Esperienza', icon: '🧭' },
+  galleria: { label: 'Galleria', icon: '🎨' }, lettura: { label: 'Da leggere', icon: '📰' },
 };
 export const kindOf = (k: string) => KIND[k] || KIND.posto;
 

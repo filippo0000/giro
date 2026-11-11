@@ -7,7 +7,19 @@ export default function Detail({ id }: { id: string }) {
   const app = useApp();
   const [data, setData] = useState<{ item: Item; links: Link[] } | null>(null);
   const [err, setErr] = useState('');
-  useEffect(() => { api.item(id).then(setData).catch((e) => setErr(e.message)); }, [id]);
+  const [seeking, setSeeking] = useState(false);
+  useEffect(() => {
+    let live = true;
+    api.item(id).then((d) => {
+      if (!live) return;
+      setData(d);
+      if (d.item.enrich === 'lite') { // prima apertura: cerca adesso altri video e post su questa scheda
+        setSeeking(true);
+        api.social(id).then((r) => { if (live) setData({ item: { ...d.item, enrich: 'done' }, links: r.links }); }).catch(() => {}).finally(() => { if (live) setSeeking(false); });
+      }
+    }).catch((e) => setErr(e.message));
+    return () => { live = false; };
+  }, [id]);
 
   const it = data?.item;
   const mark = it ? (app.marks[it.id] !== undefined ? app.marks[it.id] : it.mark) : null;
@@ -19,9 +31,9 @@ export default function Detail({ id }: { id: string }) {
       {!data && !err && <Spinner />}
       {it && (
         <>
-          <Photo it={it} className="hero" />
+          <Photo it={it} className="hero" slimIfEmpty />
           <div className="sheet-body">
-            <DetailBody it={it} links={data!.links} loc={app.loc} />
+            <DetailBody it={it} links={data!.links} loc={app.loc} seeking={seeking} />
           </div>
           <div className="sheet-bar">
             <button className={`btn ${saved ? 'primary' : ''}`} onClick={() => app.setMark(it, saved ? 'none' : 'saved')}><Icon n="heart" size={18} fill={saved} /> {saved ? 'Salvato' : 'Salva'}</button>
@@ -36,7 +48,7 @@ export default function Detail({ id }: { id: string }) {
 }
 
 /** Il contenuto della scheda: usato anche nella pagina condivisa con gli amici. */
-export function DetailBody({ it, links, loc }: { it: Item; links: Link[]; loc?: { lat: number; lng: number } | null }) {
+export function DetailBody({ it, links, loc, seeking }: { it: Item; links: Link[]; loc?: { lat: number; lng: number } | null; seeking?: boolean }) {
   const k = kindOf(it.kind);
   const today = new Date().toISOString().slice(0, 10);
   const when = whenText(it, today);
@@ -61,17 +73,19 @@ export function DetailBody({ it, links, loc }: { it: Item; links: Link[]; loc?: 
       </dl>
       <div className="row">
         {(it.lat != null || it.address) && <a className="btn primary" href={mapsLink(it)} target="_blank" rel="noreferrer"><Icon n="nav" size={17} /> Portami lì</a>}
-        {it.url && <a className="btn" href={it.url} target="_blank" rel="noreferrer">Sito ufficiale <Icon n="ext" size={15} /></a>}
+        {it.url && <a className={`btn ${it.kind === 'lettura' ? 'primary' : ''}`} href={it.url} target="_blank" rel="noreferrer">{it.kind === 'lettura' ? `Leggi su ${it.source_name || 'sito'}` : 'Sito ufficiale'} <Icon n="ext" size={15} /></a>}
       </div>
 
-      <section className="sec gente">
-        <h3>Cosa dice la gente</h3>
-        {it.enrich === 'pending' && <p className="hint">Sto ancora cercando video e post recenti: torna tra poco.</p>}
-        {it.enrich !== 'pending' && social.length === 0 && <p className="hint">Nessun video o post recente trovato nell'ultimo mese.</p>}
-        {social.map((l) => <Embed key={l.url} l={l} />)}
-      </section>
+      {it.kind !== 'lettura' && (
+        <section className="sec gente">
+          <h3>Cosa dice la gente</h3>
+          {social.map((l) => <Embed key={l.url} l={l} />)}
+          {(seeking || it.enrich === 'pending') && <p className="hint">Sto cercando altri video e post recenti…</p>}
+          {!seeking && it.enrich === 'done' && social.length === 0 && <p className="hint">Nessun video o post recente trovato nell'ultimo mese.</p>}
+        </section>
+      )}
 
-      <section className="sec cultura">
+      <section className="sec cultura" hidden={it.kind === 'lettura' && culture.length === 0}>
         <h3>Cultura</h3>
         {it.enrich === 'pending' && <p className="hint">Sto cercando enciclopedia, guide e libri.</p>}
         {it.enrich !== 'pending' && culture.length === 0 && <p className="hint">Niente da enciclopedia, guide o libri per questa scheda.</p>}

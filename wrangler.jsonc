@@ -18,14 +18,14 @@
       "database_id": "45428bd4-4730-4026-8524-b8a03d0dbce3"
     }
   ],
-  // Ogni 20 minuti: un passo piccolo (una città da aggiornare oppure 3 schede da arricchire).
-  "triggers": { "crons": ["*/20 * * * *"] },
+  // Ogni 10 minuti: un passo piccolo (una città da aggiornare oppure 3 schede da completare).
+  "triggers": { "crons": ["*/10 * * * *"] },
   "vars": {
     // Modello dell'assistente: si cambia qui (o dal pannello Cloudflare), senza toccare il codice.
     "LLM_PROVIDER": "gemini",
     "LLM_MODEL": "gemini-3.5-flash-lite",
     "TAVILY_MONTHLY_CAP": "950",
-    "TAVILY_DAILY_CAP": "45",
+    "TAVILY_DAILY_CAP": "32",
     "SERPER_DAILY_CAP": "4",
     "CHAT_DAILY_CAP": "200"
   }

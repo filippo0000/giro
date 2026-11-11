@@ -53,6 +53,20 @@ export async function geocode(q: string, city: City): Promise<{ lat: number; lng
   return null;
 }
 
+// Wikipedia, Wikivoyage e Commons accettano poche richieste al minuto da un'app anonima:
+// le distanziamo e, se rispondono "troppe richieste" (429), smettiamo per qualche minuto.
+let wikiPause = 0;
+export const wikiLimited = () => Date.now() < wikiPause;
+async function wm<T = any>(url: string): Promise<T | null> {
+  if (wikiLimited()) return null;
+  await new Promise((r) => setTimeout(r, 400));
+  try {
+    const r = await fetch(url, { headers: { 'user-agent': UA, accept: 'application/json' }, signal: AbortSignal.timeout(9000) });
+    if (r.status === 429 || r.status === 503) { wikiPause = Date.now() + 5 * 60000; return null; }
+    return r.ok ? ((await r.json()) as T) : null;
+  } catch { return null; }
+}
+
 export interface Wiki { title: string; extract: string; url: string; image: string | null }
 
 /** Voce di Wikipedia per un nome; la accetta solo se il titolo corrisponde davvero. */
@@ -60,7 +74,7 @@ export async function wikipedia(q: string, langs: ('it' | 'en')[] = ['it', 'en']
   const want = tokens(q);
   if (!want.length) return null;
   for (const lang of langs) {
-    const j = await getJson<any>(`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=1&prop=extracts|pageimages|info&exintro=1&explaintext=1&exsentences=3&piprop=thumbnail&pithumbsize=900&inprop=url`);
+    const j = await wm<any>(`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=1&prop=extracts|pageimages|info&exintro=1&explaintext=1&exsentences=3&piprop=thumbnail&pithumbsize=900&inprop=url`);
     const p: any = j?.query?.pages && Object.values(j.query.pages)[0];
     if (!p?.title || !p.extract) continue;
     const got = tokens(String(p.title).replace(/\(.*?\)/g, ''));
@@ -77,7 +91,7 @@ export async function wikipedia(q: string, langs: ('it' | 'en')[] = ['it', 'en']
 /** Cosa dice la guida (Wikivoyage) su un posto. */
 export async function wikivoyage(name: string, lang: 'it' | 'en', city: City): Promise<{ title: string; snippet: string; url: string } | null> {
   if (tokens(name).length === 0) return null;
-  const j = await getJson<any>(`https://${lang}.wikivoyage.org/w/api.php?action=query&format=json&list=search&srlimit=3&srprop=snippet&srsearch=${encodeURIComponent(`"${name}" ${city.car ? 'Toscana' : city.word}`)}`);
+  const j = await wm<any>(`https://${lang}.wikivoyage.org/w/api.php?action=query&format=json&list=search&srlimit=3&srprop=snippet&srsearch=${encodeURIComponent(`"${name}" ${city.car ? 'Toscana' : city.word}`)}`);
   // deve essere una pagina della guida su questa città (es. "London/South Kensington"), non un omonimo altrove
   const here = (t: string) => city.car || [city.word, city.name].some((w) => norm(t).includes(norm(w)));
   const generic = (t: string) => [city.word, city.name].some((w) => norm(t) === norm(w)); // la pagina generale della città dice poco sul posto
@@ -131,6 +145,18 @@ export async function ogImage(url: string): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+/** Una foto libera (Wikimedia Commons) scattata a pochi metri dal posto: meglio di una scheda senza immagine. */
+export async function commonsPhoto(lat: number, lng: number): Promise<string | null> {
+  const j = await wm<any>(`https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=geosearch&ggscoord=${lat}%7C${lng}&ggsradius=80&ggslimit=10&ggsnamespace=6&prop=imageinfo&iiprop=url%7Cmime&iiurlwidth=900`);
+  const pages: any[] = j?.query?.pages ? Object.values(j.query.pages) : [];
+  pages.sort((a, b) => (a.index || 0) - (b.index || 0));
+  for (const p of pages) {
+    const ii = p.imageinfo?.[0];
+    if (ii?.mime === 'image/jpeg' && ii.thumburl && !/map|plan|logo|plaque|sign/i.test(p.title || '')) return ii.thumburl;
+  }
+  return null;
 }
 
 export interface Weather { days: { day: string; code: number; tmax: number; tmin: number; rain: number | null }[] }

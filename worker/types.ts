@@ -68,7 +68,7 @@ export interface Profile {
   base: Record<string, { label: string; lat: number; lng: number }>;
 }
 
-export const KINDS = ['evento', 'mostra', 'popup', 'mercato', 'locale', 'posto', 'museo', 'spettacolo', 'sagra', 'cantina', 'libreria', 'esperienza'] as const;
+export const KINDS = ['evento', 'mostra', 'popup', 'mercato', 'locale', 'posto', 'museo', 'spettacolo', 'sagra', 'cantina', 'libreria', 'esperienza', 'galleria', 'lettura'] as const;
 
 export const TAGS = [
   'arte', 'design', 'moda', 'fotografia', 'storia', 'architettura', 'musica', 'teatro', 'cinema', 'libri',
