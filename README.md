@@ -41,7 +41,7 @@ Impostazioni (in `wrangler.jsonc`, sezione `vars`): `LLM_PROVIDER`, `LLM_MODEL`,
 
 ## L'app online
 
-Indirizzo: **https://giro.germanacostruzioni.workers.dev** (Cloudflare, piano gratuito).
+Indirizzo: **https://giro.travelsaround.workers.dev** (Cloudflare, piano gratuito).
 Al primo accesso chiede il **codice d'ingresso**: è nel file `CODICE_INGRESSO.txt` in questa cartella (file locale, non va
 su GitHub). Dallo agli amici: serve a evitare che estranei consumino le ricerche gratuite.
 
@@ -88,7 +88,7 @@ giorno aggiunge schede nuove. Provati: codice d'ingresso, bacheca, assistente, p
 salva / no / altre così, gusti, piano della giornata, mappa, salvati, 15 test automatici.
 
 Limiti noti: molte schede nate dai social non hanno foto (TikTok e Instagram non la danno); Wikipedia accetta poche
-richieste al minuto, quindi la parte "Cultura" di una scheda può arrivare qualche ora dopo; il link contiene ancora
+richieste al minuto, quindi la parte "Cultura" di una scheda può arrivare qualche ora dopo.
 "germanacostruzioni" (si cambia dal pannello Cloudflare: Workers & Pages → Subdomain → Change).
 
 Non ancora fatto: adattatore Claude; Europeana e Ticketmaster (servono chiavi); verifica su un iPhone vero dei player
