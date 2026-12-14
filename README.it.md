@@ -97,3 +97,7 @@ TikTok/Instagram dentro la scheda (nel browser di prova non si caricavano) e del
 
 L'interfaccia è una normale web app che parla col server solo tramite `src/api.ts`. Per farne un'app nativa basta
 avvolgerla con Capacitor e indicare l'indirizzo del server in `VITE_API_BASE`: non c'è niente da riscrivere.
+
+## Licenza
+
+[MIT](LICENSE) © 2026 filippo0000

@@ -109,3 +109,7 @@ Roadmap:
 - Europeana and Ticketmaster sources
 - Native iOS app: the UI talks to the server only through `src/api.ts`, so it can be wrapped with Capacitor by setting
   `VITE_API_BASE`, with no rewrite
+
+## License
+
+[MIT](LICENSE) © 2026 filippo0000
