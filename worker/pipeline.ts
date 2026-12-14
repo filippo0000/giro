@@ -8,7 +8,7 @@ import type { Env, Item, Link } from './types';
 import { KINDS, TAGS } from './types';
 import { type City, type Channel, cityOf, monthCtx } from './cities';
 import { Meter, type Budget, budget, insertItemStmt, rowToItem } from './db';
-import { tavily, serper, geocode, wikipedia, wikivoyage, books, tiktokOembed, ogImage, commonsPhoto, wikiLimited, type Hit } from './providers';
+import { tavily, geocode, wikipedia, wikivoyage, books, tiktokOembed, ogImage, commonsPhoto, wikiLimited, type Hit } from './providers';
 import { llmJSON } from './llm';
 import { uid, norm, sameThing, coverage, tiktokInfo, instaInfo, todayIn, addDays, isDay, sourceName, clip, hostName, tokens } from './util';
 
@@ -208,10 +208,6 @@ export async function findSocial(env: Env, it: Item, meter: Meter, bud: Budget, 
   if (env.TAVILY_API_KEY && bud.tavily > 0) {
     bud.tavily--;
     try { take(await tavily(env, meter, { query: `${it.title} ${city.word}`, range: 'month', domains: ['tiktok.com', 'instagram.com'], max: 10 })); } catch { /* si riprova un'altra volta */ }
-  }
-  if (!found.some((s) => s.kind === 'tiktok') && !have.some((u) => u.includes('tiktok.com')) && env.SERPER_API_KEY && bud.serper > 0 && it.quality >= 0.8) {
-    bud.serper--;
-    try { take(await serper(env, meter, `tiktok ${it.title} ${city.word}`, city.lang)); } catch { /* riserva non disponibile */ }
   }
   if (found.length > 1) { // il modello scarta vlog generici e contenuti fuori tema
     try {

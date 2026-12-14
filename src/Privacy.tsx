@@ -30,7 +30,7 @@ export default function Privacy({ onBack }: { onBack: () => void }) {
         <ul>
           <li><b>Cloudflare</b>: ospita l'app e il database dove stanno i dati qui sopra. Come ogni server, riceve il tuo indirizzo IP.</li>
           <li><b>Google Gemini</b>: riceve i messaggi della chat, il tuo nome se l'hai scritto e la posizione se attiva, per generare le risposte. Con il piano gratuito Google può usare questi contenuti per migliorare i propri servizi e farne leggere una parte a revisori umani: <b>non scrivere nella chat dati personali o sensibili</b>.</li>
-          <li><b>Servizi di ricerca</b> (Tavily, Serper): ricevono le domande di ricerca, non i tuoi dati.</li>
+          <li><b>Servizio di ricerca</b> (Tavily): ricevono le domande di ricerca, non i tuoi dati.</li>
           <li><b>OpenStreetMap</b>: fornisce le mappe e riceve il tuo indirizzo IP quando le apri.</li>
         </ul>
         <p>Non vendiamo né cediamo i dati a nessun altro.</p>

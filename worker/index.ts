@@ -179,9 +179,9 @@ app.get('/api/status', async (c) => {
     cities: CITIES.map((x) => ({ id: x.id, name: x.name, every: x.every, ...(cities.results.find((r) => r.id === x.id) || {}) })),
     pending: pend?.n || 0,
     usage: bud.month,
-    left: { tavily: bud.tavily, serper: bud.serper, chat: bud.chat },
+    left: { tavily: bud.tavily, chat: bud.chat },
     model: `${c.env.LLM_PROVIDER || 'gemini'} / ${c.env.LLM_MODEL || 'gemini-3.5-flash-lite'}`,
-    keys: { gemini: !!c.env.GEMINI_API_KEY, tavily: !!c.env.TAVILY_API_KEY, serper: !!c.env.SERPER_API_KEY },
+    keys: { gemini: !!c.env.GEMINI_API_KEY, tavily: !!c.env.TAVILY_API_KEY },
   });
 });
 

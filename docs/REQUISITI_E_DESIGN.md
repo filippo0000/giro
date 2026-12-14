@@ -57,7 +57,7 @@ Due mondi con la stessa importanza: **la gente** (video TikTok e post Instagram 
    assistente · salvati             serve anche i file dell'app     salvataggi, chat, contatori
                                           │
                  ┌────────────┬───────────┼───────────────┬─────────────────┐
-              Tavily       Serper       Gemini      OpenStreetMap      Wikipedia · Wikivoyage
+              Tavily                    Gemini      OpenStreetMap      Wikipedia · Wikivoyage
             (ricerca)    (riserva)   (scrive/parla)  (posizioni)    Open Library · Open-Meteo
 ```
 Un solo servizio da pubblicare. Il telefono non parla mai con i servizi esterni: passa sempre dal Worker.
@@ -74,8 +74,7 @@ Un solo servizio da pubblicare. Il telefono non parla mai con i servizi esterni:
    l'utente apre una scheda che non li ha ancora (massimo 12 al giorno).
 4. **Timer** — ogni 10 minuti un solo passo piccolo (una città *oppure* 3 schede): così si resta nei limiti gratuiti.
 
-Bilancio Tavily (1.000/mese): tetto 32 al giorno e 950 al mese. Serper (non si rinnova) solo come riserva per TikTok
-sulle schede importanti: massimo 4 al giorno.
+Bilancio Tavily (1.000/mese): tetto 32 al giorno e 950 al mese.
 
 ### Gusti (`worker/recommender.ts`)
 Raccomandazione basata sul contenuto, con feedback implicito. Ogni scheda ha etichette (argomenti, tipo, mondo).

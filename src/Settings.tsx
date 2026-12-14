@@ -66,7 +66,7 @@ export default function Settings() {
                   </div>
                 ))}
                 <p className="hint">
-                  Schede ancora da completare: {st.pending}. Ricerche di questo mese: Tavily {st.usage.tavily?.n || 0}, Serper {st.usage.serper?.n || 0}, messaggi al modello {st.usage.gemini?.n || 0}.
+                  Schede ancora da completare: {st.pending}. Ricerche di questo mese: Tavily {st.usage.tavily?.n || 0}, messaggi al modello {st.usage.gemini?.n || 0}.
                   Oggi restano {st.left.tavily} ricerche. Modello: {st.model}.
                   {(!st.keys.gemini || !st.keys.tavily) && <b> Attenzione: manca una chiave sul server ({!st.keys.gemini ? 'Gemini ' : ''}{!st.keys.tavily ? 'Tavily' : ''}).</b>}
                 </p>

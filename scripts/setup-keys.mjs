@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dirs = [resolve(root, '..'), 'C:\\platform-tools\\platform-tools'];
-const files = { GEMINI_API_KEY: 'geminiapi.txt', TAVILY_API_KEY: 'tavily.txt', SERPER_API_KEY: 'serper.txt' };
+const files = { GEMINI_API_KEY: 'geminiapi.txt', TAVILY_API_KEY: 'tavily.txt' };
 
 const out = [];
 for (const [name, file] of Object.entries(files)) {

@@ -28,7 +28,6 @@
     "LLM_MODEL": "gemini-3.5-flash-lite",
     "TAVILY_MONTHLY_CAP": "950",
     "TAVILY_DAILY_CAP": "32",
-    "SERPER_DAILY_CAP": "4",
     "CHAT_DAILY_CAP": "200"
   }
 }

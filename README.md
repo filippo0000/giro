@@ -25,7 +25,7 @@ Supported cities: London, Milan, Florence, Siena, Arezzo, Chianti, Valdarno.
 |------|------------|
 | Frontend | React 19, Vite, Leaflet (map), service worker (PWA) |
 | Backend | Cloudflare Workers with [Hono](https://hono.dev), Cloudflare D1 (SQLite) |
-| Search | Tavily and Serper |
+| Search | Tavily |
 | LLM | Gemini by default; any provider can be plugged in through `worker/llm.ts` |
 | Tests | Vitest, TypeScript |
 
@@ -39,8 +39,8 @@ npm run keys    # copies the API keys from local .txt files into .dev.vars (neve
 npm start       # builds the UI and starts the worker on http://localhost:8787
 ```
 
-You need three API keys: `GEMINI_API_KEY`, `TAVILY_API_KEY`, `SERPER_API_KEY`. `npm run keys` reads them from
-`geminiapi.txt`, `tavily.txt` and `serper.txt`; you can also write them directly in `.dev.vars`.
+You need two API keys: `GEMINI_API_KEY` and `TAVILY_API_KEY`. `npm run keys` reads them from
+`geminiapi.txt` and `tavily.txt`; you can also write them directly in `.dev.vars`.
 
 To fill the feed, open **Settings → Feed update → Now**, or press "Search now" on the empty feed.
 
@@ -77,7 +77,6 @@ In `wrangler.jsonc`, section `vars`:
 |----------|---------|
 | `LLM_PROVIDER`, `LLM_MODEL` | Which model powers the assistant and the card summaries |
 | `TAVILY_MONTHLY_CAP`, `TAVILY_DAILY_CAP` | Search budget (Tavily free tier: 1,000 searches/month) |
-| `SERPER_DAILY_CAP` | Daily Serper searches |
 | `CHAT_DAILY_CAP` | Daily assistant messages |
 
 The live instance asks for an **access code** on first visit, so strangers cannot use up the free search quota.

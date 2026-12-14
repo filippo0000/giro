@@ -20,7 +20,7 @@ if (!existsSync(passFile)) {
   writeFileSync(passFile, code + '\n');
 }
 const secrets = {
-  GEMINI_API_KEY: vars.GEMINI_API_KEY, TAVILY_API_KEY: vars.TAVILY_API_KEY, SERPER_API_KEY: vars.SERPER_API_KEY,
+  GEMINI_API_KEY: vars.GEMINI_API_KEY, TAVILY_API_KEY: vars.TAVILY_API_KEY,
   APP_PASSCODE: readFileSync(passFile, 'utf8').trim(),
 };
 for (const [k, v] of Object.entries(secrets)) if (!v) { console.error(`Manca ${k}: prima lancia "npm run keys"`); process.exit(1); }

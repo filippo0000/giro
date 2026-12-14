@@ -59,8 +59,8 @@ export interface Msg { id?: number; role: 'user' | 'assistant'; content: string;
 export interface Profile { name?: string; home?: string; w: Record<string, number>; facts: string[]; base: Record<string, { label: string; lat: number; lng: number }> }
 export interface Status {
   cities: { id: string; name: string; every: number; last_at?: number; next_at?: number; last_note?: string; n?: number }[];
-  pending: number; usage: Record<string, { n: number; d: number }>; left: { tavily: number; serper: number; chat: number }; model: string;
-  keys: { gemini: boolean; tavily: boolean; serper: boolean };
+  pending: number; usage: Record<string, { n: number; d: number }>; left: { tavily: number; chat: number }; model: string;
+  keys: { gemini: boolean; tavily: boolean };
 }
 
 export const api = {

@@ -3,7 +3,6 @@ export interface Env {
   ASSETS: Fetcher;
   GEMINI_API_KEY?: string;
   TAVILY_API_KEY?: string;
-  SERPER_API_KEY?: string;
   ANTHROPIC_API_KEY?: string;
   APP_PASSCODE?: string;
   LLM_PROVIDER?: string;
@@ -11,7 +10,6 @@ export interface Env {
   LLM_FALLBACK_MODEL?: string;
   TAVILY_MONTHLY_CAP?: string;
   TAVILY_DAILY_CAP?: string;
-  SERPER_DAILY_CAP?: string;
   CHAT_DAILY_CAP?: string;
 }
 

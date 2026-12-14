@@ -17,7 +17,7 @@ npm run keys
 npm start
 ```
 
-Poi apri http://localhost:8787. `npm run keys` copia le tre chiavi dai file `.txt` del PC dentro `.dev.vars`
+Poi apri http://localhost:8787. `npm run keys` copia le due chiavi dai file `.txt` del PC dentro `.dev.vars`
 (file locale, mai su GitHub) senza mostrarle. La bacheca si riempie da **Impostazioni → Aggiornamento della bacheca → Ora**
 oppure col pulsante "Cerca adesso" nella bacheca vuota.
 
@@ -37,7 +37,7 @@ ricarica istantanea, insieme a `npm run worker` in un altro terminale).
 | `test/` | Test automatici della logica |
 
 Impostazioni (in `wrangler.jsonc`, sezione `vars`): `LLM_PROVIDER`, `LLM_MODEL`, tetti delle ricerche
-(`TAVILY_MONTHLY_CAP`, `TAVILY_DAILY_CAP`, `SERPER_DAILY_CAP`, `CHAT_DAILY_CAP`).
+(`TAVILY_MONTHLY_CAP`, `TAVILY_DAILY_CAP`, `CHAT_DAILY_CAP`).
 
 ## L'app online
 

@@ -1,4 +1,4 @@
-// Tutti i servizi esterni stanno qui: ricerca (Tavily, Serper), mappa, enciclopedia, libri, meteo.
+// Tutti i servizi esterni stanno qui: ricerca (Tavily), mappa, enciclopedia, libri, meteo.
 import type { Env } from './types';
 import type { City } from './cities';
 import type { Meter } from './db';
@@ -22,21 +22,6 @@ export async function tavily(env: Env, meter: Meter, p: { query: string; range?:
   if (!r.ok) throw new Error(`Tavily ${r.status}: ${clip(await r.text(), 160)}`);
   const j: any = await r.json();
   return (j.results || []).filter((x: any) => x?.url).map((x: any) => ({ title: x.title || '', url: x.url, content: x.content || '', raw: x.raw_content || undefined }));
-}
-
-/** Riserva (risultati Google). Il piano gratuito rifiuta "site:", quindi: "tiktok <argomento>" + ultimo mese. */
-export async function serper(env: Env, meter: Meter, q: string, lang: 'en' | 'it'): Promise<Hit[]> {
-  if (!env.SERPER_API_KEY) return [];
-  const r = await fetch('https://google.serper.dev/search', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': env.SERPER_API_KEY },
-    body: JSON.stringify({ q, num: 10, tbs: 'qdr:m', hl: lang, gl: lang === 'en' ? 'gb' : 'it' }),
-    signal: AbortSignal.timeout(15000),
-  });
-  meter.add('serper');
-  if (!r.ok) return [];
-  const j: any = await r.json();
-  return (j.organic || []).map((x: any) => ({ title: x.title || '', url: x.link, content: x.snippet || '' }));
 }
 
 export async function geocode(q: string, city: City): Promise<{ lat: number; lng: number; label: string; area: string | null } | null> {

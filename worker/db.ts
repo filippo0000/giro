@@ -46,7 +46,7 @@ export class Meter {
   }
 }
 
-export interface Budget { tavily: number; serper: number; chat: number; month: Record<string, { n: number; d: number }> }
+export interface Budget { tavily: number; chat: number; month: Record<string, { n: number; d: number }> }
 
 /** Quante ricerche possiamo ancora fare oggi senza sforare i piani gratuiti. */
 export async function budget(env: Env): Promise<Budget> {
@@ -58,7 +58,6 @@ export async function budget(env: Env): Promise<Budget> {
   const left = (cap: string | undefined, def: number, used: number) => Math.max(0, Number(cap || def) - used);
   return {
     tavily: Math.min(left(env.TAVILY_MONTHLY_CAP, 950, m.tavily?.n || 0), left(env.TAVILY_DAILY_CAP, 32, m.tavily?.d || 0)),
-    serper: left(env.SERPER_DAILY_CAP, 4, m.serper?.d || 0),
     chat: left(env.CHAT_DAILY_CAP, 200, m.chat?.d || 0),
     month: m,
   };
