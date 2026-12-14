@@ -74,6 +74,7 @@ export const api = {
   chat: (message: string, city: string, loc: { lat: number; lng: number } | null) => call<{ reply: string; meta: Meta }>('/api/chat', { body: { message, city, loc } }),
   clearChat: () => call('/api/chat', { method: 'DELETE' }),
   me: () => call<{ profile: Profile }>('/api/me'),
+  deleteMe: () => call<{ ok: boolean }>('/api/me', { method: 'DELETE' }),
   saveMe: (b: { name?: string; home?: string; facts?: string[]; resetTastes?: boolean }) => call<{ profile: Profile }>('/api/me', { method: 'PUT', body: b }),
   share: (b: { ids?: string[]; city?: string; title?: string }) => call<{ id: string; path: string }>('/api/share', { body: b }),
   shared: (id: string) => call<{ title: string; items: Item[]; links: Link[] }>(`/api/share/${id}`),

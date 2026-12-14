@@ -113,6 +113,14 @@ app.delete('/api/chat', async (c) => {
   return c.json({ ok: true });
 });
 
+// Cancella tutto quello che riguarda l'utente (diritto alla cancellazione, GDPR art. 17).
+app.delete('/api/me', async (c) => {
+  const db = c.env.DB;
+  const uid = c.get('uid');
+  await db.batch(['chat', 'marks', 'shares'].map((t) => db.prepare(`DELETE FROM ${t} WHERE user_id=?`).bind(uid)).concat(db.prepare('DELETE FROM users WHERE id=?').bind(uid)));
+  return c.json({ ok: true });
+});
+
 app.get('/api/me', async (c) => c.json({ profile: await getProfile(c.env.DB, c.get('uid')) }));
 
 app.put('/api/me', async (c) => {

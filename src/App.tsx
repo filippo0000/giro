@@ -9,6 +9,7 @@ import Chat from './Chat';
 import Saved from './Saved';
 import Settings from './Settings';
 import SharePage from './SharePage';
+import Privacy from './Privacy';
 
 const TABS = [
   { path: '/', label: 'Bacheca', icon: 'board' },
@@ -96,6 +97,7 @@ export default function App() {
   }, [config, cityId, loc, marks, tab, plan, askLoc, toast]);
 
   if (path.startsWith('/s/')) return <SharePage id={path.slice(3)} />;
+  if (path === '/privacy') return <Privacy onBack={() => { if (depth.current > 0) history.back(); else { history.replaceState(null, '', '/'); setPath('/'); } }} />;
   if (err) return <div className="gate"><h1>Giro</h1><p>{err}</p><button className="btn primary" onClick={load}>Riprova</button></div>;
   if (!ctx) return <div className="gate"><Spinner /></div>;
   if (needPass) return <PassGate onOk={() => { setNeedPass(false); load(); }} />;
@@ -134,6 +136,7 @@ function PassGate({ onOk }: { onOk: () => void }) {
       <p>Inserisci il codice d'ingresso che ti ha dato chi ti ha invitato.</p>
       <input className="input" value={v} onChange={(e) => setV(e.target.value)} placeholder="Codice" autoFocus />
       <button className="btn primary" disabled={!v.trim()}>Entra</button>
+      <a className="link" href="/privacy">Privacy</a>
     </form>
   );
 }

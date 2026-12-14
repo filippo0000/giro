@@ -251,3 +251,9 @@ img { display: block; }
 .share-head .logo { flex: none; }
 .share-title { font: 700 28px/1.15 var(--serif); }
 .share-page .btn.wide { margin: 8px 0; }
+
+/* Privacy */
+.link.danger { color: #c0392b; }
+.prose h3 { margin-top: 18px; }
+.prose p, .prose li { font-size: 15px; line-height: 1.5; margin: 8px 0; }
+.prose ul { padding-left: 20px; }

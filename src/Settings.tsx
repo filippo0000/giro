@@ -74,6 +74,16 @@ export default function Settings() {
             ) : <Spinner />}
           </section>
 
+          <section>
+            <h3>Privacy e dati</h3>
+            <p className="hint">Giro non usa cookie né statistiche. I tuoi gusti, i salvati e la chat stanno sul server finché non li cancelli.</p>
+            <button className="link" onClick={() => app.go('/privacy')}>Leggi l'informativa privacy</button>
+            <button className="link danger" onClick={() => {
+              if (!confirm('Cancello per sempre nome, gusti, salvati, chat e liste condivise? Non si può annullare.')) return;
+              api.deleteMe().then(() => { local.set('giro.uid', ''); app.toast('Dati cancellati'); setTimeout(() => location.assign('/'), 800); }).catch((e) => app.toast(e.message));
+            }}>Elimina i miei dati</button>
+          </section>
+
           {app.config.pass && <section><button className="link" onClick={() => { local.set('giro.pass', ''); location.reload(); }}>Cambia codice d'ingresso</button></section>}
         </div>
       )}
