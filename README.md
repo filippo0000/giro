@@ -1,100 +1,111 @@
 # Giro
 
-App che dice cosa fare e dove andare in una città, senza sforzo: bacheca che si riempie da sola, schede ordinate,
-mappa dei salvati, assistente con cui parlare. Città: Londra, Milano, Firenze, Siena, Arezzo, Chianti, Valdarno.
+**Giro tells you what to do and where to go in a city, with no effort.** A feed that fills itself, tidy cards, a map of
+the places you saved, and an assistant you can talk to.
 
-Requisiti e design: [docs/REQUISITI_E_DESIGN.md](docs/REQUISITI_E_DESIGN.md).
+Supported cities: London, Milan, Florence, Siena, Arezzo, Chianti, Valdarno.
 
-## Avviarla sul PC
+🇮🇹 [Leggi in italiano](README.it.md) · Requirements and design (Italian): [docs/REQUISITI_E_DESIGN.md](docs/REQUISITI_E_DESIGN.md)
+
+## Features
+
+- **Self-filling feed**: new events, exhibitions, places and reads are found every day, without you searching.
+- **Three kinds of cards**: dated **events and exhibitions**, timeless **places** (museums, galleries, bars, markets,
+  bookshops) and **reads** (interviews and long-form articles: summary + link, never the full text).
+- **Real social proof**: cards found on TikTok and Instagram keep the original video or post attached.
+- **Enrichment**: each card gets a map location, encyclopedic background ("Culture") and a photo.
+- **Learns your taste**: save / skip / "more like this" shape what you see next.
+- **Assistant**: ask questions or let it plan your day.
+- **Installable**: a PWA that works offline and can be added to the iPhone home screen.
+- **Shareable pages** for single cards.
+
+## Tech stack
+
+| Part | Technology |
+|------|------------|
+| Frontend | React 19, Vite, Leaflet (map), service worker (PWA) |
+| Backend | Cloudflare Workers with [Hono](https://hono.dev), Cloudflare D1 (SQLite) |
+| Search | Tavily and Serper |
+| LLM | Gemini by default; any provider can be plugged in through `worker/llm.ts` |
+| Tests | Vitest, TypeScript |
+
+## Getting started
+
+Requirements: Node.js and a free Cloudflare account (only for deploying).
 
 ```bash
 npm install
-```
-```bash
-npm run keys
-```
-```bash
-npm start
+npm run keys    # copies the API keys from local .txt files into .dev.vars (never committed)
+npm start       # builds the UI and starts the worker on http://localhost:8787
 ```
 
-Poi apri http://localhost:8787. `npm run keys` copia le tre chiavi dai file `.txt` del PC dentro `.dev.vars`
-(file locale, mai su GitHub) senza mostrarle. La bacheca si riempie da **Impostazioni → Aggiornamento della bacheca → Ora**
-oppure col pulsante "Cerca adesso" nella bacheca vuota.
+You need three API keys: `GEMINI_API_KEY`, `TAVILY_API_KEY`, `SERPER_API_KEY`. `npm run keys` reads them from
+`geminiapi.txt`, `tavily.txt` and `serper.txt`; you can also write them directly in `.dev.vars`.
 
-Altri comandi: `npm test` (test automatici), `npm run check` (controllo del codice), `npm run dev` (interfaccia con
-ricarica istantanea, insieme a `npm run worker` in un altro terminale).
+To fill the feed, open **Settings → Feed update → Now**, or press "Search now" on the empty feed.
 
-## Com'è fatta
+Other commands:
 
-| Cartella | Cosa contiene |
-|----------|---------------|
-| `worker/` | Il server (Cloudflare Worker): API, motore della bacheca, gusti, assistente |
-| `worker/pipeline.ts` | Scopri (ricerca → schede) e Arricchisci (TikTok/Instagram, mappa, cultura) |
-| `worker/llm.ts` | Unico punto in cui si parla col modello: qui si aggiunge Claude |
-| `worker/cities.ts` | Città, frequenza di aggiornamento, domande di ricerca |
-| `src/` | L'interfaccia (React): bacheca, scheda, mappa, assistente, salvati, impostazioni |
-| `public/` | Icone, manifest e service worker (app installabile, apribile offline) |
-| `test/` | Test automatici della logica |
+| Command | What it does |
+|---------|--------------|
+| `npm test` | Run the automated tests |
+| `npm run check` | Type-check the frontend and the worker |
+| `npm run dev` + `npm run worker` | UI with hot reload (run the two in separate terminals) |
+| `npm run deploy` | Build and publish to Cloudflare |
+| `npm run secrets` | Upload the API keys to Cloudflare (never printed) |
 
-Impostazioni (in `wrangler.jsonc`, sezione `vars`): `LLM_PROVIDER`, `LLM_MODEL`, tetti delle ricerche
-(`TAVILY_MONTHLY_CAP`, `TAVILY_DAILY_CAP`, `SERPER_DAILY_CAP`, `CHAT_DAILY_CAP`).
+First deploy on a new account: `npx wrangler login`, `npx wrangler d1 create giro`, copy the `database_id` into
+`wrangler.jsonc`, then `npm run deploy` and `npm run secrets`.
 
-## L'app online
+## Project structure
 
-Indirizzo: **https://giro.esploraviaggi.workers.dev** (Cloudflare, piano gratuito).
-Al primo accesso chiede il **codice d'ingresso**: è nel file `CODICE_INGRESSO.txt` in questa cartella (file locale, non va
-su GitHub). Dallo agli amici: serve a evitare che estranei consumino le ricerche gratuite.
+| Folder | Contents |
+|--------|----------|
+| `worker/` | The server (Cloudflare Worker): API, feed engine, taste model, assistant |
+| `worker/pipeline.ts` | *Discover* (search → cards) and *Enrich* (TikTok/Instagram, map, culture) |
+| `worker/llm.ts` | The only place that talks to the language model: add new providers here |
+| `worker/cities.ts` | Cities, update frequency, search queries and sources |
+| `src/` | The UI (React): feed, card, map, assistant, saved, settings |
+| `public/` | Icons, manifest and service worker |
+| `test/` | Automated tests of the core logic |
 
-Sull'iPhone: apri l'indirizzo in Safari → Condividi → **Aggiungi alla schermata Home**.
+## Configuration
 
-Dopo una modifica al codice, per ripubblicare:
-```bash
-npm run deploy
-```
-Per ricaricare le chiavi sul server (solo se le cambi; non le mostra mai):
-```bash
-npm run secrets
-```
-Su questo PC Node non riconosce i certificati di rete: se `wrangler` dà errori di certificato, prima lancia
-`$env:NODE_OPTIONS='--use-system-ca'` nello stesso terminale.
+In `wrangler.jsonc`, section `vars`:
 
-Prima pubblicazione da zero (già fatta, serve solo su un altro account): `npx wrangler login`, `npx wrangler d1 create giro`,
-copia il `database_id` in `wrangler.jsonc`, poi `npm run deploy` e `npm run secrets`.
+| Variable | Meaning |
+|----------|---------|
+| `LLM_PROVIDER`, `LLM_MODEL` | Which model powers the assistant and the card summaries |
+| `TAVILY_MONTHLY_CAP`, `TAVILY_DAILY_CAP` | Search budget (Tavily free tier: 1,000 searches/month) |
+| `SERPER_DAILY_CAP` | Daily Serper searches |
+| `CHAT_DAILY_CAP` | Daily assistant messages |
 
-## Da dove arrivano le schede
+The live instance asks for an **access code** on first visit, so strangers cannot use up the free search quota.
 
-Ogni città ha dei **canali** (in `worker/cities.ts`), metà "gente" e metà "cultura":
+## Where the cards come from
 
-| Canale | Cosa cerca | Dove |
-|--------|-----------|------|
-| `tiktok`, `instagram` | posti, locali, mercati, mostre di cui la gente parla | solo video/post dell'ultimo mese: la scheda nasce dal post e il post resta attaccato |
-| `riviste` | mostre, recensioni, interviste, architettura | solo i siti elencati (Time Out, Apollo, Frieze, Wallpaper, Artribune, Domus, Zero, giornali locali…) |
-| `musei` | mostre in corso, incontri, visite | solo i siti ufficiali di musei e luoghi d'arte elencati |
-| `web` | guide locali, gallerie indipendenti, librerie, archivi | ricerca libera |
+Each city has a set of **channels** (in `worker/cities.ts`), half "people" and half "culture":
 
-Tipi di scheda: eventi e mostre con data, **luoghi** che valgono sempre (musei, gallerie, locali, mercati, librerie) e
-**letture** (interviste e approfondimenti: riassunto + link, mai il testo intero).
-A ogni aggiornamento partono 2 canali per mondo (4 la prima volta o finché la città ha meno di 60 schede).
-Per aggiungere o togliere una fonte basta modificare gli elenchi `riviste` e `musei` o le domande in `cities.ts`.
+| Channel | What it looks for | Where |
+|---------|-------------------|-------|
+| `tiktok`, `instagram` | Places, bars, markets, exhibitions people talk about | Only posts from the last month; the card is born from the post |
+| `riviste` (magazines) | Exhibitions, reviews, interviews, architecture | Only listed sites (Time Out, Apollo, Frieze, Wallpaper, Artribune, Domus, local papers…) |
+| `musei` (museums) | Current exhibitions, talks, tours | Only official sites of listed museums and venues |
+| `web` | Local guides, independent galleries, bookshops, archives | Open search |
 
-Conti delle ricerche Tavily (1.000 al mese): tetto 32 al giorno — circa 13 per scoprire, 6 per cercare altri video sulle
-schede migliori, fino a 12 quando apri una scheda che non li ha ancora, il resto per l'assistente.
+Each update runs 2 channels per "world" (4 on the first run or while a city has fewer than 60 cards). A timer every
+10 minutes enriches 3 cards at a time with map, encyclopedia and photo. To add or remove a source, edit the lists in
+`worker/cities.ts`.
 
-## Stato (11 novembre 2026)
+## Status
 
-Online ci sono circa 240 schede: Londra 58 (25 nate da TikTok/Instagram), Milano 44, Chianti 37, Firenze 29, Arezzo 27,
-Siena 22, Valdarno 20. Il timer (ogni 10 minuti) completa 3 schede per volta con mappa, enciclopedia e foto, e ogni
-giorno aggiunge schede nuove. Provati: codice d'ingresso, bacheca, assistente, pagine condivise; in locale anche
-salva / no / altre così, gusti, piano della giornata, mappa, salvati, 15 test automatici.
+About 240 cards online across the seven cities, around 15 automated tests.
 
-Limiti noti: molte schede nate dai social non hanno foto (TikTok e Instagram non la danno); Wikipedia accetta poche
-richieste al minuto, quindi la parte "Cultura" di una scheda può arrivare qualche ora dopo.
-"germanacostruzioni" (si cambia dal pannello Cloudflare: Workers & Pages → Subdomain → Change).
+Known limitations: many social cards have no photo (TikTok and Instagram don't provide one); Wikipedia rate limits mean
+the "Culture" section can arrive a few hours later.
 
-Non ancora fatto: adattatore Claude; Europeana e Ticketmaster (servono chiavi); verifica su un iPhone vero dei player
-TikTok/Instagram dentro la scheda (nel browser di prova non si caricavano) e dell'installazione sulla Home.
-
-## Verso l'App Store
-
-L'interfaccia è una normale web app che parla col server solo tramite `src/api.ts`. Per farne un'app nativa basta
-avvolgerla con Capacitor e indicare l'indirizzo del server in `VITE_API_BASE`: non c'è niente da riscrivere.
+Roadmap:
+- Claude adapter in `worker/llm.ts`
+- Europeana and Ticketmaster sources
+- Native iOS app: the UI talks to the server only through `src/api.ts`, so it can be wrapped with Capacitor by setting
+  `VITE_API_BASE`, with no rewrite
