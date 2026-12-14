@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, type Item, type Link } from './api';
 import { useApp, Icon, Photo, Spinner, Empty } from './ui';
-import { kindOf, whenText, km, kmText, ago, mapsLink } from './lib';
+import { kindOf, whenText, km, kmText, ago, mapsLink, photoCredit } from './lib';
 
 export default function Detail({ id }: { id: string }) {
   const app = useApp();
@@ -56,8 +56,10 @@ export function DetailBody({ it, links, loc, seeking }: { it: Item; links: Link[
   const culture = links.filter((l) => l.kind !== 'tiktok' && l.kind !== 'instagram');
   const dist = loc && it.lat != null && it.lng != null && km(loc, { lat: it.lat, lng: it.lng }) < 80 ? kmText(km(loc, { lat: it.lat, lng: it.lng })) + ' da te' : null;
   const full = it.start_date && it.end_date && it.start_date !== it.end_date ? `dal ${fmt(it.start_date)} al ${fmt(it.end_date)}` : it.start_date ? fmt(it.start_date) : it.end_date ? `fino al ${fmt(it.end_date)}` : null;
+  const pc = photoCredit(it);
   return (
     <>
+      {pc && <p className="photo-credit">{pc.u ? <a href={pc.u} target="_blank" rel="noreferrer">{pc.t}</a> : pc.t}</p>}
       <div className={`world w-${it.world}`}>{k.icon} {k.label} · {it.world === 'cultura' ? 'Cultura' : 'La gente'}</div>
       <h1>{it.title}</h1>
       {it.what && <p className="what big">{it.what}</p>}

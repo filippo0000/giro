@@ -30,6 +30,8 @@ let ready = false;
 export async function ensureSchema(db: D1Database) {
   if (ready) return;
   await db.batch([...DDL.map((s) => db.prepare(s)), ...CITIES.map((c) => db.prepare('INSERT OR IGNORE INTO cities(id) VALUES (?)').bind(c.id))]);
+  // colonne aggiunte dopo: se ci sono già, SQLite dà errore e lo ignoriamo
+  await db.prepare('ALTER TABLE items ADD COLUMN image_credit TEXT').run().catch(() => {});
   ready = true;
 }
 
@@ -92,7 +94,7 @@ export function saveProfileStmt(db: D1Database, uid: string, p: Profile) {
 }
 
 const COLS = ['id', 'city', 'kind', 'world', 'title', 'norm', 'what', 'why', 'tags', 'start_date', 'end_date', 'hours', 'price', 'free', 'venue', 'address', 'area',
-  'topic', 'url', 'lat', 'lng', 'image', 'source_url', 'source_name', 'quality', 'enrich', 'origin', 'owner', 'created_at', 'updated_at'] as const;
+  'topic', 'url', 'lat', 'lng', 'image', 'image_credit', 'source_url', 'source_name', 'quality', 'enrich', 'origin', 'owner', 'created_at', 'updated_at'] as const;
 
 export function insertItemStmt(db: D1Database, it: Item) {
   const v = COLS.map((c) => (c === 'tags' ? JSON.stringify(it.tags) : ((it as any)[c] ?? null)));

@@ -43,7 +43,7 @@ export interface Item {
   id: string; city: string; kind: string; world: 'gente' | 'cultura'; title: string; what: string | null; why: string | null; tags: string[];
   start_date: string | null; end_date: string | null; hours: string | null; price: string | null; free: number;
   venue: string | null; address: string | null; area: string | null; topic: string | null; url: string | null;
-  lat: number | null; lng: number | null; image: string | null; source_url: string | null; source_name: string | null;
+  lat: number | null; lng: number | null; image: string | null; image_credit?: string | null; source_url: string | null; source_name: string | null;
   enrich: string; origin: string; created_at: number;
   mark?: string | null; reason?: string | null; social?: Social;
 }

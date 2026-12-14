@@ -71,6 +71,9 @@ export default function Feed() {
           <button className="link" disabled={busy} onClick={refresh}><Icon n="refresh" size={15} /> {busy ? 'Sto cercando…' : 'Cerca novità adesso'}</button>
         </footer>
       )}
+      {data && data.weather.length > 0 && (
+        <p className="credits">Meteo: <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo.com</a> (CC BY 4.0)</p>
+      )}
     </div>
   );
 }

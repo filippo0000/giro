@@ -1,4 +1,5 @@
-export const UA = 'GiroApp/1.0 (personal city board)';
+// Identificativo con contatto, come chiedono le regole d'uso di OpenStreetMap (Nominatim) e Wikimedia.
+export const UA = 'GiroApp/1.0 (+https://github.com/filippo0000/giro)';
 
 export const uid = (n = 8) => {
   const a = crypto.getRandomValues(new Uint8Array(n));

@@ -8,7 +8,7 @@ import type { Env, Item, Link } from './types';
 import { KINDS, TAGS } from './types';
 import { type City, type Channel, cityOf, monthCtx } from './cities';
 import { Meter, type Budget, budget, insertItemStmt, rowToItem } from './db';
-import { tavily, geocode, wikipedia, wikivoyage, books, tiktokOembed, ogImage, commonsPhoto, wikiLimited, type Hit } from './providers';
+import { tavily, geocode, wikipedia, wikivoyage, books, tiktokOembed, ogImage, commonsPhoto, wikiPhotoCredit, creditJson, wikiLimited, type Hit, type Credit } from './providers';
 import { llmJSON } from './llm';
 import { uid, norm, sameThing, coverage, tiktokInfo, instaInfo, todayIn, addDays, isDay, sourceName, clip, hostName, tokens } from './util';
 
@@ -226,13 +226,18 @@ export async function findSocial(env: Env, it: Item, meter: Meter, bud: Budget, 
 const insertLink = (db: D1Database, l: Link) => db.prepare('INSERT OR IGNORE INTO links(item_id,kind,url,title,author,snippet,image,ext_id,posted_at) VALUES(?,?,?,?,?,?,?,?,?)')
   .bind(l.item_id, l.kind, l.url, l.title, l.author, l.snippet, l.image, l.ext_id, l.posted_at);
 
+/** Credito di un'immagine di anteprima presa da un sito: nome del sito e link alla pagina. */
+const siteCredit = (url: string): Credit => ({ t: `Foto: ${sourceName(url) || hostName(url)}`, u: url });
+
 /** Completa una scheda. Con `social` fa anche la ricerca di video e post (costa una ricerca). */
 export async function enrichItem(env: Env, it: Item, meter: Meter, bud: Budget, social: boolean): Promise<string> {
   const city = cityOf(it.city);
   const db = env.DB;
   if (it.kind === 'lettura') { // un articolo: basta la sua immagine di anteprima
-    const image = it.image || (it.url ? await ogImage(it.url) : null);
-    await db.prepare("UPDATE items SET image=?, enrich='done', updated_at=? WHERE id=?").bind(image, Date.now(), it.id).run();
+    const og = it.image ? null : it.url ? await ogImage(it.url) : null;
+    const image = it.image || og;
+    const credit = og ? creditJson(siteCredit(it.url!)) : it.image_credit ?? null;
+    await db.prepare("UPDATE items SET image=?, image_credit=?, enrich='done', updated_at=? WHERE id=?").bind(image, credit, Date.now(), it.id).run();
     return `${it.title}: lettura`;
   }
 
@@ -242,8 +247,13 @@ export async function enrichItem(env: Env, it: Item, meter: Meter, bud: Budget, 
 
   // copertina del video più recente (TikTok la dà solo in alcuni paesi)
   let thumb: string | null = null;
+  let thumbCredit: Credit | null = null;
   const tkUrl = more.find((x) => x.kind === 'tiktok')?.url || have.find((u) => u.includes('tiktok.com'));
-  if (tkUrl) thumb = (await tiktokOembed(tkUrl))?.thumb || null;
+  if (tkUrl) {
+    const o = await tiktokOembed(tkUrl);
+    thumb = o?.thumb || null;
+    thumbCredit = { t: `Foto: TikTok${o?.author ? ' · ' + o.author : ''}`, u: tkUrl };
+  }
 
   // dove si trova
   let pos: { lat: number; lng: number } | null = it.lat != null && it.lng != null ? { lat: it.lat, lng: it.lng } : null;
@@ -258,13 +268,18 @@ export async function enrichItem(env: Env, it: Item, meter: Meter, bud: Budget, 
 
   // il mondo della cultura (enciclopedia, guida, libri) e la foto
   let image = it.image;
-  if (!image && it.url && !/tiktok|instagram/.test(hostName(it.url))) image = await ogImage(it.url);
+  let credit: string | null = it.image_credit ?? null;
+  if (!image && it.url && !/tiktok|instagram/.test(hostName(it.url))) {
+    image = await ogImage(it.url);
+    if (image) credit = creditJson(siteCredit(it.url));
+  }
   const cult = await cultureFor(it, city, pos);
-  image = image || cult.image || thumb;
+  if (!image && cult.image) { image = cult.image; credit = creditJson(cult.credit); }
+  if (!image && thumb) { image = thumb; credit = creditJson(thumbCredit); }
 
   await db.batch([
     ...[...more, ...cult.links].map((l) => insertLink(db, l)),
-    db.prepare('UPDATE items SET lat=?, lng=?, area=?, image=?, enrich=?, updated_at=? WHERE id=?').bind(pos?.lat ?? null, pos?.lng ?? null, area, image, social ? 'done' : 'lite', Date.now(), it.id),
+    db.prepare('UPDATE items SET lat=?, lng=?, area=?, image=?, image_credit=?, enrich=?, updated_at=? WHERE id=?').bind(pos?.lat ?? null, pos?.lng ?? null, area, image, credit, social ? 'done' : 'lite', Date.now(), it.id),
     // se l'enciclopedia era al limite di richieste, la parte culturale si riprova più tardi
     ...(cult.limited ? [db.prepare("INSERT INTO jobs(type,payload,created_at) VALUES('culture',?,?)").bind(JSON.stringify({ item_id: it.id }), Date.now())] : []),
   ]);
@@ -272,7 +287,7 @@ export async function enrichItem(env: Env, it: Item, meter: Meter, bud: Budget, 
 }
 
 /** Enciclopedia, guida di viaggio, libri e una foto per una scheda. `limited` = i siti hanno detto "troppe richieste". */
-async function cultureFor(it: Item, city: City, pos: { lat: number; lng: number } | null): Promise<{ links: Link[]; image: string | null; limited: boolean }> {
+async function cultureFor(it: Item, city: City, pos: { lat: number; lng: number } | null): Promise<{ links: Link[]; image: string | null; credit: Credit | null; limited: boolean }> {
   const mk = (kind: string, url: string, o: Partial<Link> = {}): Link => ({ item_id: it.id, kind, url, title: null, author: null, snippet: null, image: null, ext_id: null, posted_at: null, ...o });
   const links: Link[] = [];
   const place = it.venue || it.title;
@@ -288,8 +303,10 @@ async function cultureFor(it: Item, city: City, pos: { lat: number; lng: number 
   if (it.topic) { // libri solo se c'è un argomento preciso: sul solo nome del luogo escono titoli a caso
     for (const b of await books(it.topic)) links.push(mk('libro', b.url, { title: b.title, author: b.author, snippet: b.year ? String(b.year) : null, image: b.image }));
   }
-  const image = wPlace?.image || wTopic?.image || (pos ? await commonsPhoto(pos.lat, pos.lng) : null);
-  return { links, image, limited: wikiLimited() };
+  const w = wPlace?.image ? wPlace : wTopic?.image ? wTopic : null;
+  if (w) return { links, image: w.image, credit: await wikiPhotoCredit(w), limited: wikiLimited() };
+  const near = pos ? await commonsPhoto(pos.lat, pos.lng) : null;
+  return { links, image: near?.url || null, credit: near?.credit || null, limited: wikiLimited() };
 }
 
 /** Riprova la parte culturale delle schede rimaste senza (fino a 3 per volta). */
@@ -306,7 +323,7 @@ async function retryCulture(env: Env): Promise<string[]> {
       if (cult.limited) break; // ancora al limite: resta in coda
       await db.batch([
         ...cult.links.map((l) => insertLink(db, l)),
-        db.prepare('UPDATE items SET image=COALESCE(image, ?), updated_at=? WHERE id=?').bind(cult.image, Date.now(), it.id),
+        db.prepare('UPDATE items SET image_credit=CASE WHEN image IS NULL THEN ? ELSE image_credit END, image=COALESCE(image, ?), updated_at=? WHERE id=?').bind(creditJson(cult.credit), cult.image, Date.now(), it.id),
         db.prepare("UPDATE jobs SET status='done' WHERE id=?").bind(j.id),
       ]);
       log.push(`${it.title}: +${cult.links.length} cultura${cult.image && !it.image ? ', foto' : ''}`);

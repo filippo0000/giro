@@ -24,8 +24,21 @@ export async function tavily(env: Env, meter: Meter, p: { query: string; range?:
   return (j.results || []).filter((x: any) => x?.url).map((x: any) => ({ title: x.title || '', url: x.url, content: x.content || '', raw: x.raw_content || undefined }));
 }
 
+/** Da chi viene una foto: testo da mostrare e link alla fonte (le licenze libere lo chiedono). */
+export interface Credit { t: string; u: string }
+export const creditJson = (c: Credit | null) => (c ? JSON.stringify(c) : null);
+
+// Nominatim chiede al massimo una richiesta al secondo.
+let nomLast = 0;
+async function nominatimSlot() {
+  const wait = nomLast + 1100 - Date.now();
+  nomLast = Date.now() + Math.max(0, wait);
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+}
+
 export async function geocode(q: string, city: City): Promise<{ lat: number; lng: number; label: string; area: string | null } | null> {
   const [w, s, e, n] = city.box;
+  await nominatimSlot();
   const a = await getJson<any[]>(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&accept-language=${city.lang}&bounded=1&viewbox=${w},${n},${e},${s}&q=${encodeURIComponent(q)}`);
   if (a?.[0]) {
     const ad = a[0].address || {};
@@ -52,14 +65,14 @@ async function wm<T = any>(url: string): Promise<T | null> {
   } catch { return null; }
 }
 
-export interface Wiki { title: string; extract: string; url: string; image: string | null }
+export interface Wiki { title: string; extract: string; url: string; image: string | null; file: string | null }
 
 /** Voce di Wikipedia per un nome; la accetta solo se il titolo corrisponde davvero. */
 export async function wikipedia(q: string, langs: ('it' | 'en')[] = ['it', 'en'], near?: string[]): Promise<Wiki | null> {
   const want = tokens(q);
   if (!want.length) return null;
   for (const lang of langs) {
-    const j = await wm<any>(`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=1&prop=extracts|pageimages|info&exintro=1&explaintext=1&exsentences=3&piprop=thumbnail&pithumbsize=900&inprop=url`);
+    const j = await wm<any>(`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=1&prop=extracts|pageimages|info&exintro=1&explaintext=1&exsentences=3&piprop=thumbnail%7Cname&pithumbsize=900&inprop=url`);
     const p: any = j?.query?.pages && Object.values(j.query.pages)[0];
     if (!p?.title || !p.extract) continue;
     const got = tokens(String(p.title).replace(/\(.*?\)/g, ''));
@@ -68,7 +81,7 @@ export async function wikipedia(q: string, langs: ('it' | 'en')[] = ['it', 'en']
     const here = !near || (near.some((w) => norm(`${p.title} ${p.extract}`).includes(norm(w))) && !near.some((w) => norm(p.title) === norm(w)));
     const ok = here && (sub(got, want) || sub(want, got)) && (Math.min(got.length, want.length) > 1 || (got[0] || '').length >= 5);
     const img: string | null = p.thumbnail?.source || null; // niente loghi o cartine (file .svg): servono foto
-    if (ok) return { title: p.title, extract: clip(p.extract, 420), url: p.fullurl, image: img && !/\.svg/i.test(img) ? img : null };
+    if (ok) return { title: p.title, extract: clip(p.extract, 420), url: p.fullurl, image: img && !/\.svg/i.test(img) ? img : null, file: p.pageimage || null };
   }
   return null;
 }
@@ -132,14 +145,38 @@ export async function ogImage(url: string): Promise<string | null> {
   }
 }
 
+const META = 'iiprop=url%7Cmime%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName';
+const untag = (s: string) => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/\s+/g, ' ').trim();
+
+/** Autore e licenza di un file di Wikimedia Commons. */
+function commonsCredit(ii: any, file: string): Credit {
+  const md = ii?.extmetadata || {};
+  const artist = clip(untag(String(md.Artist?.value || '')), 60);
+  const lic = untag(String(md.LicenseShortName?.value || ''));
+  return {
+    t: ['Foto: ' + (artist || 'Wikimedia Commons'), lic, artist ? 'Wikimedia Commons' : ''].filter(Boolean).join(' · '),
+    u: ii?.descriptionurl || `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file.replace(/ /g, '_'))}`,
+  };
+}
+
+/** Credito della foto di una voce di Wikipedia (le foto libere stanno su Commons). */
+export async function wikiPhotoCredit(w: Wiki): Promise<Credit> {
+  if (w.file) {
+    const j = await wm<any>(`https://commons.wikimedia.org/w/api.php?action=query&format=json&titles=${encodeURIComponent('File:' + w.file)}&prop=imageinfo&${META}`);
+    const p: any = j?.query?.pages && Object.values(j.query.pages)[0];
+    if (p?.imageinfo?.[0]) return commonsCredit(p.imageinfo[0], w.file);
+  }
+  return { t: 'Foto: Wikipedia', u: w.url };
+}
+
 /** Una foto libera (Wikimedia Commons) scattata a pochi metri dal posto: meglio di una scheda senza immagine. */
-export async function commonsPhoto(lat: number, lng: number): Promise<string | null> {
-  const j = await wm<any>(`https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=geosearch&ggscoord=${lat}%7C${lng}&ggsradius=80&ggslimit=10&ggsnamespace=6&prop=imageinfo&iiprop=url%7Cmime&iiurlwidth=900`);
+export async function commonsPhoto(lat: number, lng: number): Promise<{ url: string; credit: Credit } | null> {
+  const j = await wm<any>(`https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=geosearch&ggscoord=${lat}%7C${lng}&ggsradius=80&ggslimit=10&ggsnamespace=6&prop=imageinfo&${META}&iiurlwidth=900`);
   const pages: any[] = j?.query?.pages ? Object.values(j.query.pages) : [];
   pages.sort((a, b) => (a.index || 0) - (b.index || 0));
   for (const p of pages) {
     const ii = p.imageinfo?.[0];
-    if (ii?.mime === 'image/jpeg' && ii.thumburl && !/map|plan|logo|plaque|sign/i.test(p.title || '')) return ii.thumburl;
+    if (ii?.mime === 'image/jpeg' && ii.thumburl && !/map|plan|logo|plaque|sign/i.test(p.title || '')) return { url: ii.thumburl, credit: commonsCredit(ii, String(p.title).replace(/^File:/, '')) };
   }
   return null;
 }

@@ -96,3 +96,23 @@ describe('gusti', () => {
     expect(out).toHaveLength(5);
   });
 });
+
+import { photoCredit } from '../src/lib';
+
+describe('credito delle foto', () => {
+  const base = { url: 'https://www.timeout.com/london/x', source_url: null, source_name: 'Time Out' };
+  it('usa il credito salvato', () => {
+    expect(photoCredit({ ...base, image: 'https://a.b/c.jpg', image_credit: JSON.stringify({ t: 'Foto: Mario · CC BY-SA 4.0 · Wikimedia Commons', u: 'https://commons.wikimedia.org/wiki/File:X.jpg' }) }))
+      .toEqual({ t: 'Foto: Mario · CC BY-SA 4.0 · Wikimedia Commons', u: 'https://commons.wikimedia.org/wiki/File:X.jpg' });
+  });
+  it('schede vecchie: ricava la pagina Commons dalla foto', () => {
+    expect(photoCredit({ ...base, image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Big_Ben.jpg/900px-Big_Ben.jpg' }))
+      .toEqual({ t: 'Foto: Wikimedia Commons', u: 'https://commons.wikimedia.org/wiki/File:Big_Ben.jpg' });
+  });
+  it('schede vecchie: foto di un sito → nome del sito e link', () => {
+    expect(photoCredit({ ...base, image: 'https://media.timeout.com/img.jpg' })).toEqual({ t: 'Foto: Time Out', u: 'https://www.timeout.com/london/x' });
+  });
+  it('niente foto, niente credito', () => {
+    expect(photoCredit({ ...base, image: null })).toBeNull();
+  });
+});

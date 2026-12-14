@@ -83,3 +83,18 @@ export function tint(seed: string): string {
   for (const c of seed) h = (h * 31 + c.charCodeAt(0)) % 360;
   return `linear-gradient(135deg, hsl(${h} 55% 62%), hsl(${(h + 40) % 360} 60% 48%))`;
 }
+
+/** Da dove viene la foto di una scheda. Le schede vecchie non hanno il credito salvato: lo ricaviamo dall'indirizzo. */
+export function photoCredit(it: { image: string | null; image_credit?: string | null; url: string | null; source_url: string | null; source_name: string | null }): { t: string; u: string } | null {
+  if (!it.image) return null;
+  if (it.image_credit) { try { const c = JSON.parse(it.image_credit); if (c?.t) return c; } catch { /* sotto */ } }
+  let h = '';
+  try { h = new URL(it.image).hostname; } catch { return null; }
+  if (h.endsWith('wikimedia.org')) {
+    const m = /\/[0-9a-f]\/[0-9a-f]{2}\/([^/]+)/.exec(new URL(it.image).pathname);
+    return { t: 'Foto: Wikimedia Commons', u: m ? `https://commons.wikimedia.org/wiki/File:${m[1]}` : 'https://commons.wikimedia.org' };
+  }
+  if (/tiktok/.test(h)) return { t: 'Foto: TikTok', u: '' };
+  const page = it.url || it.source_url || '';
+  return { t: `Foto: ${it.source_name || h.replace(/^www\./, '')}`, u: page };
+}

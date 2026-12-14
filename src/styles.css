@@ -257,3 +257,9 @@ img { display: block; }
 .prose h3 { margin-top: 18px; }
 .prose p, .prose li { font-size: 15px; line-height: 1.5; margin: 8px 0; }
 .prose ul { padding-left: 20px; }
+
+/* Crediti di foto e meteo */
+.photo-credit { font-size: 11.5px; color: var(--soft); margin: -4px 0 8px; }
+.photo-credit a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); }
+.credits { font-size: 11.5px; color: var(--soft); text-align: center; padding: 4px 16px 18px; }
+.credits a { color: inherit; text-decoration: underline; }

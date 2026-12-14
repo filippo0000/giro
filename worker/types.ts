@@ -36,6 +36,7 @@ export interface Item {
   lat: number | null;
   lng: number | null;
   image: string | null;
+  image_credit?: string | null; // JSON { t, u }: da dove viene la foto
   source_url: string | null;
   source_name: string | null;
   quality: number;
